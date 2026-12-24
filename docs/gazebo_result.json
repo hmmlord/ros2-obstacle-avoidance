@@ -1,0 +1,15 @@
+{
+  "duration_s": 90.0,
+  "odom_msgs": 2464,
+  "scan_msgs": 418,
+  "distance_m": 11.15,
+  "min_lidar_range_m": 0.242,
+  "x_range": [
+    -1.47,
+    2.08
+  ],
+  "y_range": [
+    -2.12,
+    -0.5
+  ]
+}

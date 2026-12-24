@@ -72,6 +72,8 @@ Result of a real run with ROS 2 Humble (RoboStack, Ubuntu 26.04 on WSL 2), see [
 | Collisions | 0 |
 | Closest approach to an obstacle (robot edge) | 0.35 m |
 
+The same node was also run on a TurtleBot3 in Gazebo (see Status below).
+
 The simulator found two real bugs in my first version, both fixed: the robot slowed asymptotically and parked next to a wall (fixed with a minimum creep speed), and it only turned until the path was *barely* clear and then dithered (fixed by turning until the path is clear, with memory of the turn direction).
 
 ## Before running on a real robot
@@ -95,6 +97,6 @@ Safety-related behaviour already in the node:
 
 - Decision logic: unit-tested (7 tests passing).
 - ROS 2 node and launch files: run against the built-in simulator with real ROS 2 nodes (see above).
-- Gazebo/TurtleBot3: I tried it (Gazebo Classic 11 with the TurtleBot3 burger via RoboStack on Ubuntu 26.04 / WSL 2), but `gzserver` crashed in this environment with a glibc mutex assertion before any data was published, so there are no Gazebo results yet. Next try: Ubuntu 22.04 with ROS 2 Humble from apt.
+- Gazebo/TurtleBot3: ran it in headless Gazebo Classic 11 with a TurtleBot3 burger (ROS 2 Humble on Ubuntu 22.04, WSL 2). Over 90 s: 11.15 m driven, 418 lidar scans received, closest lidar reading 0.24 m (no contact). Raw numbers in [`docs/gazebo_result.json`](docs/gazebo_result.json). A single 90 s run in one world, so it shows the node works with a simulated robot, not that it is robust everywhere.
 - Not yet done: a physical robot test.
 - Ideas: smoothing the velocity commands, a wall-following mode, an RViz visualisation of the chosen sector.
