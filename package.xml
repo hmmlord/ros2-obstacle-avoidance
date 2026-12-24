@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>obstacle_avoider</name>
+  <version>0.1.0</version>
+  <description>Simple LaserScan-based obstacle avoidance for ROS 2</description>
+  <maintainer email="puneetpal15@gmail.com">Vineet Pal</maintainer>
+  <license>MIT</license>
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <test_depend>python3-pytest</test_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
