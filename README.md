@@ -95,5 +95,6 @@ Safety-related behaviour already in the node:
 
 - Decision logic: unit-tested (7 tests passing).
 - ROS 2 node and launch files: run against the built-in simulator with real ROS 2 nodes (see above).
-- Not yet done: Gazebo/TurtleBot3 run and a physical robot test.
+- Gazebo/TurtleBot3: I tried it (Gazebo Classic 11 with the TurtleBot3 burger via RoboStack on Ubuntu 26.04 / WSL 2), but `gzserver` crashed in this environment with a glibc mutex assertion before any data was published, so there are no Gazebo results yet. Next try: Ubuntu 22.04 with ROS 2 Humble from apt.
+- Not yet done: a physical robot test.
 - Ideas: smoothing the velocity commands, a wall-following mode, an RViz visualisation of the chosen sector.
