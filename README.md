@@ -55,8 +55,45 @@ python -m pytest
 
 The tests cover the clear path, slowing down, turning left or right depending on free space, and invalid sensor readings.
 
+## Built-in 2D simulator (no Gazebo needed)
+
+`sim_world` is a small simulator node: a differential-drive robot in a 10 m x 10 m room with four box obstacles. It publishes a 360-ray `LaserScan` on `/scan`, listens to `/cmd_vel`, and after 60 s writes a result file and a path map.
+
+```bash
+ros2 launch obstacle_avoider sim.launch.py   # press Ctrl+C if it doesn't exit by itself after ~60 s
+```
+
+Result of a real run with ROS 2 Humble (RoboStack, Ubuntu 26.04 on WSL 2), see [`docs/simulation_result.json`](docs/simulation_result.json) and [`docs/simulation_path.svg`](docs/simulation_path.svg):
+
+| Metric | Value |
+|---|---|
+| Duration | 60 s |
+| Distance driven | 16.6 m |
+| Collisions | 0 |
+| Closest approach to an obstacle (robot edge) | 0.35 m |
+
+The simulator found two real bugs in my first version, both fixed: the robot slowed asymptotically and parked next to a wall (fixed with a minimum creep speed), and it only turned until the path was *barely* clear and then dithered (fixed by turning until the path is clear, with memory of the turn direction).
+
+## Before running on a real robot
+
+This has been tested in the built-in simulator only, not on hardware. Do these steps in order:
+
+1. **Wheels off the ground** (robot on a stand) for the first run. Check the wheels turn the right way.
+2. **Remap topics** to your robot's: `ros2 run obstacle_avoider avoider --ros-args -r scan:=/your_lidar/scan -r cmd_vel:=/your_base/cmd_vel`.
+3. **Check the lidar**: `ros2 topic echo /scan --once`. Make sure the "front" of the lidar points forward (angle 0 = front). If it is mounted rotated, fix the sensor frame or the launch file.
+4. **Start slow**: `--ros-args -p max_linear:=0.1 -p max_angular:=0.5` and raise the values gradually.
+5. **Keep a hardware emergency stop** within reach and test in an open area with a spotter.
+6. The node publishes zero velocity if no scan arrives for `scan_timeout` seconds (default 0.5 s). Test that by unplugging the lidar with the robot on a stand.
+7. If your base needs `TwistStamped` (newer ROS 2 distributions for some controllers), the message type must be changed.
+
+Safety-related behaviour already in the node:
+- Subscribes with the sensor-data QoS (lidar drivers publish best-effort).
+- Works with lidars that scan 0 to 2*pi as well as -pi to pi.
+- Stops if the lidar goes silent.
+
 ## Status and next steps
 
-- Decision logic: unit-tested (5 tests passing).
-- ROS 2 node and launch file: written against the standard `rclpy` API; run it in Gazebo as shown above.
-- Ideas: smoothing the velocity commands, a wall-following mode, and an RViz visualisation of the chosen sector.
+- Decision logic: unit-tested (7 tests passing).
+- ROS 2 node and launch files: run against the built-in simulator with real ROS 2 nodes (see above).
+- Not yet done: Gazebo/TurtleBot3 run and a physical robot test.
+- Ideas: smoothing the velocity commands, a wall-following mode, an RViz visualisation of the chosen sector.

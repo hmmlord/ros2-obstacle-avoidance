@@ -18,8 +18,10 @@ setup(
     maintainer_email="puneetpal15@gmail.com",
     description="Simple LaserScan-based obstacle avoidance for ROS 2",
     license="MIT",
-    tests_require=["pytest"],
     entry_points={
-        "console_scripts": ["avoider = obstacle_avoider.avoider_node:main"],
+        "console_scripts": [
+            "avoider = obstacle_avoider.avoider_node:main",
+            "sim_world = obstacle_avoider.sim_world:main",
+        ],
     },
 )
