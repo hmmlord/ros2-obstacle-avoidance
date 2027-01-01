@@ -24,6 +24,7 @@ The decision logic lives in [`obstacle_avoider/logic.py`](obstacle_avoider/logic
 | `slow_distance` | 1.0 | metres, start slowing below this |
 | `max_linear` | 0.3 | m/s |
 | `max_angular` | 1.0 | rad/s |
+| `scan_timeout` | 0.5 | seconds without a scan before the node publishes zero velocity |
 
 ## Build and run
 
@@ -92,6 +93,17 @@ Safety-related behaviour already in the node:
 - Subscribes with the sensor-data QoS (lidar drivers publish best-effort).
 - Works with lidars that scan 0 to 2*pi as well as -pi to pi.
 - Stops if the lidar goes silent.
+
+## Limitations
+
+The node is deliberately simple. Know these before relying on it:
+
+- **It only looks ahead to decide whether to drive.** Readings outside ±30° are used to pick a turn direction, not to slow down. An obstacle 0.2 m away at 40° does not change the command if the front sector is clear.
+- **No valid reading means "clear".** `inf`, `NaN` and `0` are dropped, so if every reading in the front sector is invalid the robot drives at `max_linear`. This matters if your lidar reports objects closer than its minimum range as `0` or `inf`.
+- **It can spin forever in tight spaces.** Once turning, it keeps turning until nothing in the front sector is closer than `slow_distance`. Where every direction has something within that distance, it never drives off.
+- **Keep `stop_distance` below `slow_distance`.** This is not validated. With `stop_distance` 0.8 and `slow_distance` 0.5, an obstacle at 0.6 m is ignored and the robot drives at full speed.
+- **No stop command on shutdown.** The watchdog only covers a silent lidar while the node is running. If the node is killed or stopped with Ctrl+C, whether the robot keeps moving depends on the base controller's own command timeout.
+- **No goal or map.** It avoids obstacles; it does not navigate anywhere.
 
 ## Status and next steps
 
